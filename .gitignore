@@ -1,0 +1,25 @@
+# Build output
+**/bin/
+**/obj/
+dist/
+output/
+tmp/
+.tmp/
+
+# IDE and local tooling
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Logs and local test data
+*.log
+*.tmp
+*.bak
+test-results/
+
+# Local publish and signing material
+artifacts/
+certificates/
+*.pfx
+*.p12

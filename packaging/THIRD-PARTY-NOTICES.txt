@@ -1,0 +1,77 @@
+LGC Viewer third-party notices
+================================
+
+PDFsharp 6.2.4
+Project: https://github.com/empira/PDFsharp
+License: MIT
+Copyright: PDFsharp Team / empira Software GmbH
+
+Docnet.Core 2.6.0
+Project: https://github.com/GowenGit/docnet
+License: MIT
+Copyright: Modestas Petravicius and contributors
+
+Magick.NET-Q8-x64 14.15.0 and Magick.NET.Core 14.15.0
+Project: https://github.com/dlemstra/Magick.NET
+License: Apache License 2.0
+Copyright: Dirk Lemstra and contributors
+The bundled ImageMagick/native delegate notices are included as LICENSE-Magick.NET.txt,
+and the Magick.NET copyright statement is included as COPYRIGHT-Magick.NET.txt.
+
+TesseractOCR 5.5.2 .NET wrapper
+Project: https://github.com/charlesw/tesseract
+License: Apache License 2.0
+The complete license text is included as OcrData/LICENSE-TesseractOCR.txt.
+
+Tesseract OCR 5.5 native runtime and tessdata_fast models
+Projects: https://github.com/tesseract-ocr/tesseract and https://github.com/tesseract-ocr/tessdata_fast
+License: Apache License 2.0
+Bundled local models: chi_sim.traineddata and eng.traineddata.
+The complete model license text is included as OcrData/LICENSE-tessdata.txt.
+
+RapidOcrNet 3.0.0 and RapidOCR-derived implementation
+Projects: https://github.com/BobLd/RapidOcrNet and https://github.com/RapidAI/RapidOCR
+License: Apache License 2.0
+Used as the high-accuracy local OCR pipeline.
+
+PaddleOCR PP-OCRv6 Small ONNX models
+Project: https://github.com/PaddlePaddle/PaddleOCR
+Model source: https://github.com/RapidAI/RapidOCR/blob/main/python/rapidocr/default_models.yaml
+License: Apache License 2.0
+Bundled local models: PP-OCRv6_det_small.onnx, PP-OCRv6_rec_small.onnx,
+ch_PP-LCNet_x0_25_textline_ori_cls_mobile.onnx, and ppocrv6_small_dict.txt.
+The complete Apache License 2.0 text is included as OcrData/LICENSE-RapidOcrNet-PaddleOCR.txt.
+
+Microsoft.ML.OnnxRuntime 1.27.0
+Project: https://github.com/microsoft/onnxruntime
+License: MIT
+The complete license text is included as OcrData/LICENSE-ONNXRuntime.txt.
+
+SkiaSharp 3.119.1
+Project: https://github.com/mono/SkiaSharp
+License: MIT
+The complete license text is included as OcrData/LICENSE-SkiaSharp.txt.
+
+Clipper2 2.0.0
+Project: https://github.com/AngusJohnson/Clipper2
+License: Boost Software License 1.0
+The complete license text is included as OcrData/LICENSE-Clipper2.txt.
+
+PDFium native binary distributed by Docnet.Core
+Project: https://pdfium.googlesource.com/pdfium/
+License: BSD-style license plus bundled third-party notices.
+The complete native license text is included as LICENSE-PDFium.txt in the portable package.
+
+.NET 8 Windows Desktop Runtime
+Project: https://github.com/dotnet/runtime
+License: MIT and bundled third-party notices.
+
+This project does not redistribute Poppler. Poppler is used only by the development QA scripts.
+
+Release check: src/LgcViewer.App/OcrData/tessdata/pdf.ttf is bundled for PDF/text rendering,
+and is the small helper font from the Tesseract tessconfigs repository:
+https://github.com/tesseract-ocr/tessconfigs/blob/main/pdf.ttf
+The tessconfigs repository is Apache-2.0 licensed. The bundled file exactly matches
+the upstream 572-byte file; SHA-256:
+c7845420925a23d88ed830a63957b8af85a66a8daff9fc90e843673b2ef1a59
+The project MIT license does not automatically cover this font.

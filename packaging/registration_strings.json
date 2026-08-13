@@ -1,0 +1,11 @@
+{
+  "application_name": "LGC 看图",
+  "application_description": "本地图片查看、编辑、表格 OCR、Word/Excel 导出、PDF 拼版、页面管理、批注与压缩工具",
+  "image_type_name": "LGC 图片",
+  "pdf_type_name": "LGC PDF 拼版",
+  "image_context_menu": "使用 LGC 看图打开",
+  "image_edit_context_menu": "使用 LGC 图片编辑",
+  "pdf_context_menu": "使用 LGC PDF 拼版",
+  "pdf_manage_context_menu": "使用 LGC PDF 页面管理",
+  "pdf_tools_context_menu": "使用 LGC PDF 编辑、批注与压缩"
+}

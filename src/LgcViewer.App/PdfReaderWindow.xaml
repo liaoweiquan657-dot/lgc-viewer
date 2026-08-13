@@ -1,0 +1,208 @@
+<Window x:Class="LgcViewer.App.PdfReaderWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="PDF 阅读 - LGC 看图"
+        Width="1180" Height="760" MinWidth="920" MinHeight="620"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource AppCanvasBrush}" Foreground="{DynamicResource AppTextBrush}"
+        PreviewKeyDown="Window_PreviewKeyDown"
+        AllowDrop="True" PreviewDragOver="Window_PreviewDragOver" Drop="Window_Drop"
+        SizeChanged="Window_SizeChanged">
+    <Window.Resources>
+        <Style TargetType="Button" BasedOn="{StaticResource FormButton}">
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="MinWidth" Value="38"/>
+            <Setter Property="Padding" Value="9,0"/>
+            <Setter Property="Margin" Value="2,0"/>
+        </Style>
+        <Style x:Key="ReaderModeButton" TargetType="Button" BasedOn="{StaticResource SecondaryPillButton}">
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="Margin" Value="2,0"/>
+            <Setter Property="Background" Value="{DynamicResource AppPanelBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+        </Style>
+        <Style TargetType="TextBox" BasedOn="{StaticResource FormTextBox}"/>
+        <Style TargetType="PasswordBox" BasedOn="{StaticResource FormPasswordBox}"/>
+        <Style TargetType="ListBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Margin" Value="4"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="ItemBorder" Background="{DynamicResource AppSurfaceBrush}" BorderBrush="#2A303B" BorderThickness="1" CornerRadius="5" Padding="8">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="ItemBorder" Property="BorderBrush" Value="#168BFF"/>
+                                <Setter TargetName="ItemBorder" Property="BorderThickness" Value="2"/>
+                                <Setter TargetName="ItemBorder" Property="Background" Value="#14168BFF"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ItemBorder" Property="Background" Value="#1B1F27"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="52"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="30"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="{DynamicResource AppSurfaceBrush}" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="0,0,0,1">
+            <Grid Margin="10,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0">
+                    <Border Width="30" Height="30" CornerRadius="7" Background="#FF5A5F">
+                        <TextBlock Text="PDF" FontSize="10" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Margin="10,0,0,0">
+                        <TextBlock Text="PDF 阅读" FontSize="16" FontWeight="SemiBold"/>
+                        <TextBlock Text="本地预览 · 缩略图导航" FontSize="11" Foreground="{DynamicResource AppMutedTextBrush}"/>
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="打开 PDF  Ctrl+O" Click="OpenPdfButton_Click"/>
+                    <Border Width="1" Height="24" Margin="5,0" Background="{DynamicResource AppBorderBrush}"/>
+                    <Button x:Name="PreviousPageButton" Content="上一页  ←" Click="PreviousPageButton_Click" IsEnabled="False"/>
+                    <Button x:Name="NextPageButton" Content="下一页  →" Click="NextPageButton_Click" IsEnabled="False"/>
+                    <TextBox x:Name="PageNumberText" Width="46" TextAlignment="Center" Margin="7,0,2,0" KeyDown="PageNumberText_KeyDown" IsEnabled="False"/>
+                    <TextBlock x:Name="PageCountText" Text="/ —" VerticalAlignment="Center" Foreground="{DynamicResource AppMutedTextBrush}" Margin="3,0,10,0"/>
+                    <Border Width="1" Height="24" Margin="3,0,5,0" Background="{DynamicResource AppBorderBrush}"/>
+                    <Button x:Name="FitPageButton" Content="适合" Click="FitPageButton_Click" IsEnabled="False"/>
+                    <Button x:Name="ActualSizeButton" Content="100%" Click="ActualSizeButton_Click" IsEnabled="False"/>
+                    <Button x:Name="ZoomOutButton" Content="−" FontSize="18" Click="ZoomOutButton_Click" IsEnabled="False"/>
+                    <Button x:Name="ZoomInButton" Content="+" FontSize="18" Click="ZoomInButton_Click" IsEnabled="False"/>
+                    <Button x:Name="RotateLeftButton" Content="左转" Click="RotateLeftButton_Click" IsEnabled="False"/>
+                    <Button x:Name="RotateRightButton" Content="右转" Click="RotateRightButton_Click" IsEnabled="False"/>
+                </StackPanel>
+                <StackPanel x:Name="ModeButtonsPanel" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="1" Height="24" Margin="5,0" Background="{DynamicResource AppBorderBrush}"/>
+                    <Button x:Name="DocumentToolsButton" Content="编辑/批注" Style="{StaticResource ReaderModeButton}" Click="DocumentToolsButton_Click" IsEnabled="False" ToolTip="PDF 编辑、批注与压缩  Ctrl+Shift+A"/>
+                    <Button x:Name="ManagePagesButton" Content="页面管理" Style="{StaticResource ReaderModeButton}" Click="ManagePagesButton_Click" IsEnabled="False" ToolTip="合并、拆分、重排、旋转  Ctrl+Shift+P"/>
+                    <Button x:Name="ImposeButton" Content="PDF 拼版" Style="{StaticResource ReaderModeButton}" Click="ImposeButton_Click" IsEnabled="False"/>
+                </StackPanel>
+                <Button x:Name="MoreToolsButton"
+                        Grid.Column="2"
+                        Content="工具"
+                        Style="{StaticResource ReaderModeButton}"
+                        Visibility="Collapsed"
+                        Click="MoreToolsButton_Click"
+                        ToolTip="PDF 编辑、页面管理与拼版">
+                    <Button.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem x:Name="MoreDocumentToolsMenuItem" Header="编辑/批注" Click="DocumentToolsButton_Click"/>
+                            <MenuItem x:Name="MoreManagePagesMenuItem" Header="页面管理" Click="ManagePagesButton_Click"/>
+                            <MenuItem x:Name="MoreImposeMenuItem" Header="PDF 拼版" Click="ImposeButton_Click"/>
+                        </ContextMenu>
+                    </Button.ContextMenu>
+                </Button>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="190"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Background="{DynamicResource AppChromeBrush}" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="0,0,1,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <Border Margin="10" Background="{DynamicResource AppSurfaceBrush}" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="1" CornerRadius="5" Padding="9">
+                        <StackPanel>
+                            <TextBlock x:Name="InputNameText" Text="尚未选择 PDF" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock x:Name="InputInfoText" Text="—" FontSize="11" Foreground="{DynamicResource AppMutedTextBrush}" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <Grid Grid.Row="1" Margin="10,0,10,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <PasswordBox x:Name="PasswordInput" ToolTip="PDF 密码只保留在当前进程内存中"/>
+                        <Button Grid.Column="1" Content="解锁" Padding="8,5" Click="UnlockButton_Click"/>
+                    </Grid>
+                    <ListBox Grid.Row="2" x:Name="ThumbnailList" Background="Transparent" BorderThickness="0"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                             SelectionChanged="ThumbnailList_SelectionChanged">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel>
+                                    <Border Width="120" Height="148" Background="{DynamicResource AppSurfaceBrush}" BorderBrush="#2A303B" BorderThickness="1" HorizontalAlignment="Center">
+                                        <Grid>
+                                            <Image Source="{Binding Thumbnail}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                            <TextBlock Text="{Binding PageLabel}" Foreground="#A2ACB8" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding Thumbnail}" Value="{x:Null}">
+                                                                <Setter Property="Visibility" Value="Visible"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Grid>
+                                    </Border>
+                                    <TextBlock Text="{Binding PageLabel}" HorizontalAlignment="Center" Margin="0,5,0,0" Foreground="#A2ACB8"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </Border>
+
+            <Grid Grid.Column="1" Background="{DynamicResource AppCanvasBrush}">
+                <ScrollViewer x:Name="PageScrollViewer" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                              PreviewMouseWheel="PageScrollViewer_PreviewMouseWheel" SizeChanged="PageScrollViewer_SizeChanged">
+                    <Grid Margin="24" MinWidth="1" MinHeight="1">
+                        <Border x:Name="PageBorder" Background="{DynamicResource AppSurfaceBrush}" BorderBrush="#2A303B" BorderThickness="1"
+                                HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed">
+                            <Image x:Name="PageImage" Stretch="Fill" RenderOptions.BitmapScalingMode="HighQuality" IsHitTestVisible="False"/>
+                        </Border>
+                        <StackPanel x:Name="EmptyState" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <TextBlock Text="PDF" Foreground="#A2ACB8" FontSize="64" FontWeight="Light" HorizontalAlignment="Center"/>
+                            <TextBlock Text="打开 PDF 开始阅读" Foreground="{DynamicResource AppMutedTextBrush}" FontSize="16" Margin="0,12,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                </ScrollViewer>
+                <Border x:Name="BusyOverlay" Background="#D915181E" Visibility="Collapsed">
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <ProgressBar IsIndeterminate="True" Width="220" Height="5"/>
+                        <TextBlock x:Name="BusyText" Text="正在渲染页面…" Foreground="{DynamicResource AppTextBrush}" Margin="0,14,0,0" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+                <Border x:Name="PageInfoChip" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,14,16,0"
+                        Background="#EE15181E" BorderBrush="#2A303B" BorderThickness="1" CornerRadius="5" Padding="10,6" Visibility="Collapsed">
+                    <TextBlock x:Name="PageInfoText" Foreground="#E7ECF3" FontSize="12"/>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <Border Grid.Row="2" Background="{DynamicResource AppSurfaceBrush}" BorderBrush="{DynamicResource AppBorderBrush}" BorderThickness="0,1,0,0">
+            <Grid Margin="12,0">
+                <TextBlock x:Name="StatusText" Text="准备就绪" Foreground="{DynamicResource AppMutedTextBrush}" FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                <TextBlock x:Name="ZoomText" Text="—" Foreground="{DynamicResource AppAccentBrush}" FontSize="11" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

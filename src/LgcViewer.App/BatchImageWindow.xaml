@@ -1,0 +1,282 @@
+<Window x:Class="LgcViewer.App.BatchImageWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="LGC 图片批处理"
+        Width="1280" Height="820" MinWidth="1050" MinHeight="680"
+        WindowStartupLocation="CenterOwner"
+        WindowStyle="None"
+        ResizeMode="CanResize"
+        Background="#0A0C10"
+        Foreground="{DynamicResource AppTextBrush}"
+        BorderBrush="#2A303B"
+        BorderThickness="1"
+        AllowDrop="True"
+        PreviewDragOver="Window_PreviewDragOver"
+        Drop="Window_Drop"
+        Closing="Window_Closing">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="48" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </shell:WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <Style x:Key="BatchButton" TargetType="Button">
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Padding" Value="12,0"/>
+            <Setter Property="Margin" Value="3,0"/>
+            <Setter Property="Background" Value="{DynamicResource AppSurfaceBrush}"/>
+            <Setter Property="Foreground" Value="#E7ECF3"/>
+            <Setter Property="BorderBrush" Value="#2A303B"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ButtonBorder" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="5">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="Background" Value="#29168BFF"/>
+                                <Setter TargetName="ButtonBorder" Property="BorderBrush" Value="#168BFF"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Foreground" Value="{DynamicResource AppDisabledTextBrush}"/>
+                                <Setter Property="Cursor" Value="Arrow"/>
+                                <Setter TargetName="ButtonBorder" Property="Background" Value="#171B22"/>
+                                <Setter TargetName="ButtonBorder" Property="BorderBrush" Value="#252B35"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="BatchSection" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource AppSurfaceBrush}"/>
+            <Setter Property="BorderBrush" Value="#2A303B"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="7"/>
+            <Setter Property="Padding" Value="13"/>
+            <Setter Property="Margin" Value="9,6"/>
+        </Style>
+
+        <Style x:Key="BatchTextBox" TargetType="TextBox" BasedOn="{StaticResource FormTextBox}">
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="BorderBrush" Value="#2A303B"/>
+            <Setter Property="Background" Value="{DynamicResource AppSurfaceBrush}"/>
+        </Style>
+
+        <Style x:Key="BatchCombo" TargetType="ComboBox" BasedOn="{StaticResource FormComboBox}">
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="Padding" Value="7,3"/>
+            <Setter Property="BorderBrush" Value="#2A303B"/>
+            <Setter Property="Background" Value="{DynamicResource AppSurfaceBrush}"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="48"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="66"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="{DynamicResource AppSurfaceBrush}" BorderBrush="#2A303B" BorderThickness="0,0,0,1" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="14,0,0,0">
+                    <Border Width="26" Height="26" CornerRadius="5" Background="#168BFF">
+                        <TextBlock Text="批" Foreground="White" FontSize="13" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <TextBlock Text="图片批处理" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,0,16,0"/>
+                    <Button x:Name="AddFilesButton" Content="添加图片" Style="{StaticResource BatchButton}" Click="AddFilesButton_Click" shell:WindowChrome.IsHitTestVisibleInChrome="True"/>
+                    <Button Content="添加文件夹" Style="{StaticResource BatchButton}" Click="AddFolderButton_Click" shell:WindowChrome.IsHitTestVisibleInChrome="True"/>
+                    <Button x:Name="RemoveButton" Content="移除选中" Style="{StaticResource BatchButton}" Click="RemoveButton_Click" IsEnabled="False" shell:WindowChrome.IsHitTestVisibleInChrome="True"/>
+                    <Button x:Name="ClearButton" Content="清空" Style="{StaticResource BatchButton}" Click="ClearButton_Click" IsEnabled="False" shell:WindowChrome.IsHitTestVisibleInChrome="True"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="—" Style="{DynamicResource ChromeButton}" Click="MinimizeButton_Click" shell:WindowChrome.IsHitTestVisibleInChrome="True"/>
+                    <Button Content="▢" Style="{DynamicResource ChromeButton}" Click="MaximizeButton_Click" shell:WindowChrome.IsHitTestVisibleInChrome="True"/>
+                    <Button Content="×" Style="{DynamicResource CloseChromeButton}" FontSize="20" Click="CloseButton_Click" shell:WindowChrome.IsHitTestVisibleInChrome="True"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="370"/></Grid.ColumnDefinitions>
+            <Grid Grid.Column="0" Margin="14">
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                <Grid Margin="2,0,2,10">
+                    <TextBlock x:Name="InputSummaryText" Text="尚未添加图片" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <TextBlock Text="可拖入图片；动画和多页格式按首帧处理" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="#A2ACB8" FontSize="11"/>
+                </Grid>
+                <Border Grid.Row="1" Background="{DynamicResource AppSurfaceBrush}" BorderBrush="#2A303B" BorderThickness="1" CornerRadius="7">
+                    <Grid>
+                        <ListView x:Name="BatchList" ItemsSource="{Binding Items}" BorderThickness="0" Background="Transparent" SelectionChanged="BatchList_SelectionChanged">
+                            <ListView.View>
+                                <GridView>
+                                    <GridViewColumn Header="#" Width="48" DisplayMemberBinding="{Binding Index}"/>
+                                    <GridViewColumn Header="文件名" Width="260" DisplayMemberBinding="{Binding Name}"/>
+                                    <GridViewColumn Header="路径" Width="340" DisplayMemberBinding="{Binding Directory}"/>
+                                    <GridViewColumn Header="状态" Width="145" DisplayMemberBinding="{Binding Status}"/>
+                                    <GridViewColumn Header="输出" Width="220" DisplayMemberBinding="{Binding OutputName}"/>
+                                </GridView>
+                            </ListView.View>
+                        </ListView>
+                        <StackPanel x:Name="EmptyState" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <Border Width="72" Height="60" CornerRadius="10" Background="#202532" BorderBrush="#29168BFF" BorderThickness="1">
+                                <TextBlock Text="＋" FontSize="34" Foreground="#168BFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Text="添加或拖入要批量处理的图片" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,14,0,5"/>
+                            <TextBlock Text="源文件不会被覆盖" Foreground="#A2ACB8" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <Border Grid.Column="1" Background="#15181E" BorderBrush="#2A303B" BorderThickness="1,0,0,0">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="0,4,0,12">
+                        <Border Style="{StaticResource BatchSection}">
+                            <StackPanel>
+                                <CheckBox x:Name="ResizeEnabledCheck" Content="批量调整尺寸" IsChecked="True" FontWeight="SemiBold"
+                                          Checked="FeatureEnabledCheck_Changed" Unchecked="FeatureEnabledCheck_Changed"/>
+                                <StackPanel x:Name="ResizeOptionsPanel">
+                                    <ComboBox x:Name="ResizeModeCombo" Style="{StaticResource BatchCombo}" SelectedIndex="0" Margin="0,9,0,8" SelectionChanged="ResizeModeCombo_SelectionChanged">
+                                        <ComboBoxItem Content="限制最长边（保持比例）"/>
+                                        <ComboBoxItem Content="适配宽高框（保持比例）"/>
+                                        <ComboBoxItem Content="精确宽高"/>
+                                    </ComboBox>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="10"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock x:Name="ResizeWidthLabel" Text="最长边(px)" FontSize="11" Foreground="#A2ACB8"/>
+                                            <TextBox x:Name="ResizeWidthTextBox" Style="{StaticResource BatchTextBox}" Text="1920"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="高度(px)" FontSize="11" Foreground="#A2ACB8"/>
+                                            <TextBox x:Name="ResizeHeightTextBox" Style="{StaticResource BatchTextBox}" Text="1080" IsEnabled="False"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <CheckBox x:Name="AllowUpscaleCheck" Content="允许放大小图" Margin="0,8,0,0"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource BatchSection}">
+                            <StackPanel>
+                                <TextBlock Text="批量旋转" FontWeight="SemiBold" FontSize="14"/>
+                                <TextBlock Text="在调整尺寸和添加水印之前旋转原图" FontSize="11" Foreground="#A2ACB8" Margin="0,5,0,7"/>
+                                <ComboBox x:Name="RotationCombo" Style="{StaticResource BatchCombo}" SelectedIndex="0">
+                                    <ComboBoxItem Content="不旋转"/>
+                                    <ComboBoxItem Content="顺时针 90°"/>
+                                    <ComboBoxItem Content="旋转 180°"/>
+                                    <ComboBoxItem Content="逆时针 90°"/>
+                                </ComboBox>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource BatchSection}">
+                            <StackPanel>
+                                <TextBlock Text="格式与压缩" FontWeight="SemiBold" FontSize="14"/>
+                                <TextBlock Text="输出格式" FontSize="11" Foreground="#A2ACB8" Margin="0,8,0,2"/>
+                                <ComboBox x:Name="OutputFormatCombo" Style="{StaticResource BatchCombo}" SelectedIndex="3">
+                                    <ComboBoxItem Content="保持原格式（不可写格式改为 PNG）"/>
+                                    <ComboBoxItem Content="PNG"/>
+                                    <ComboBoxItem Content="JPG"/>
+                                    <ComboBoxItem Content="WebP"/>
+                                    <ComboBoxItem Content="AVIF"/>
+                                    <ComboBoxItem Content="BMP"/>
+                                    <ComboBoxItem Content="TIFF"/>
+                                </ComboBox>
+                                <DockPanel Margin="0,9,0,0">
+                                    <TextBlock x:Name="BatchQualityText" Text="88" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                                    <StackPanel>
+                                        <TextBlock Text="压缩质量（JPG/WebP/AVIF）" FontSize="11" Foreground="#A2ACB8"/>
+                                        <Slider x:Name="BatchQualitySlider" Minimum="30" Maximum="100" Value="88" TickFrequency="1" ValueChanged="BatchQualitySlider_ValueChanged"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource BatchSection}">
+                            <StackPanel>
+                                <CheckBox x:Name="WatermarkEnabledCheck" Content="批量文字水印" FontWeight="SemiBold"
+                                          Checked="FeatureEnabledCheck_Changed" Unchecked="FeatureEnabledCheck_Changed"/>
+                                <StackPanel x:Name="WatermarkOptionsPanel">
+                                    <TextBox x:Name="WatermarkTextBox" Style="{StaticResource BatchTextBox}" Text="LGC 本地处理" Margin="0,9,0,8"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="80"/><ColumnDefinition Width="10"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="字号" FontSize="11" Foreground="#A2ACB8"/>
+                                            <TextBox x:Name="WatermarkFontSizeTextBox" Style="{StaticResource BatchTextBox}" Text="28"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="位置" FontSize="11" Foreground="#A2ACB8"/>
+                                            <ComboBox x:Name="WatermarkPositionCombo" Style="{StaticResource BatchCombo}" SelectedIndex="4">
+                                                <ComboBoxItem Content="左上"/><ComboBoxItem Content="右上"/><ComboBoxItem Content="居中"/><ComboBoxItem Content="左下"/><ComboBoxItem Content="右下"/>
+                                            </ComboBox>
+                                        </StackPanel>
+                                    </Grid>
+                                    <DockPanel Margin="0,8,0,0">
+                                        <TextBlock x:Name="WatermarkOpacityText" Text="72%" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                                        <Slider x:Name="WatermarkOpacitySlider" Minimum="10" Maximum="100" Value="72" TickFrequency="2" ValueChanged="WatermarkOpacitySlider_ValueChanged"/>
+                                    </DockPanel>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource BatchSection}">
+                            <StackPanel>
+                                <TextBlock Text="命名与输出" FontWeight="SemiBold" FontSize="14"/>
+                                <Grid Margin="0,8,0,0">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="10"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="前缀" FontSize="11" Foreground="#A2ACB8"/>
+                                        <TextBox x:Name="PrefixTextBox" Style="{StaticResource BatchTextBox}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Text="后缀" FontSize="11" Foreground="#A2ACB8"/>
+                                        <TextBox x:Name="SuffixTextBox" Style="{StaticResource BatchTextBox}" Text="_处理"/>
+                                    </StackPanel>
+                                </Grid>
+                                <CheckBox x:Name="OverwriteCheck" Content="覆盖同名输出文件" Margin="0,8,0,8"/>
+                                <TextBlock Text="输出文件夹" FontSize="11" Foreground="#A2ACB8"/>
+                                <DockPanel>
+                                    <Button Content="浏览" DockPanel.Dock="Right" Style="{StaticResource BatchButton}" Height="32" Margin="6,0,0,0" Click="BrowseOutputButton_Click"/>
+                                    <TextBox x:Name="OutputDirectoryTextBox" Style="{StaticResource BatchTextBox}"/>
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="2" Background="{DynamicResource AppSurfaceBrush}" BorderBrush="#2A303B" BorderThickness="0,1,0,0">
+            <Grid Margin="14,8">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock x:Name="BatchStatusText" Text="准备就绪" Foreground="#A2ACB8" FontSize="12"/>
+                    <ProgressBar x:Name="BatchProgressBar" Height="6" Minimum="0" Maximum="1" Value="0" Margin="0,8,18,0"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="CancelBatchButton" Content="取消" Style="{StaticResource BatchButton}" Width="82" IsEnabled="False" Click="CancelBatchButton_Click"/>
+                    <Button x:Name="StartBatchButton" Content="开始批量处理" Style="{DynamicResource PillButton}" Height="40" Padding="22,0" Background="#168BFF" IsEnabled="False" Click="StartBatchButton_Click"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Border x:Name="BusyOverlay" Grid.Row="1" Grid.ColumnSpan="2" Background="#8015181E" Visibility="Collapsed" Panel.ZIndex="20">
+            <Border HorizontalAlignment="Center" VerticalAlignment="Center" Background="{DynamicResource AppSurfaceBrush}" BorderBrush="#2A303B" BorderThickness="1" CornerRadius="8" Padding="26,20">
+                <StackPanel>
+                    <TextBlock x:Name="BusyText" Text="正在批量处理…" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                    <TextBlock Text="全部操作都在本机完成" Foreground="#A2ACB8" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                </StackPanel>
+            </Border>
+        </Border>
+    </Grid>
+</Window>

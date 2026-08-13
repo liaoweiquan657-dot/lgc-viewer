@@ -1,0 +1,29 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\LgcViewer.Core\LgcViewer.Core.csproj" />
+    <ProjectReference Include="..\LgcViewer.Pdf\LgcViewer.Pdf.csproj" />
+    <PackageReference Include="Magick.NET-Q8-x64" Version="14.15.0" />
+    <PackageReference Include="RapidOcrNet" Version="3.0.0" ExcludeAssets="build" />
+    <PackageReference Include="TesseractOCR" Version="5.5.2" />
+    <Content Include="OcrData\**\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+    <Resource Include="Assets\LgcViewerBrand.png" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <AssemblyName>LgcViewer</AssemblyName>
+    <Product>LGC 看图</Product>
+    <Description>本地图片查看、编辑、批处理、拼接、打印、表格 OCR、Word/Excel 导出、PDF 拼版、页面管理、批注与压缩工具</Description>
+    <Version>0.1.5</Version>
+    <ApplicationIcon>..\..\packaging\assets\LgcViewer.ico</ApplicationIcon>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+</Project>
